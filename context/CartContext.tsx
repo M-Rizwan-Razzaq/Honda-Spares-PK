@@ -37,7 +37,10 @@ interface CartContextValue {
   closeCheckout: () => void;
 }
 
-const CartContext = createContext<CartContextValue | null>(null);
+type CartActions = Pick<CartContextValue, "add" | "remove" | "setQuantity" | "clear">;
+type CartState = Omit<CartContextValue, keyof CartActions>;
+const CartContext = createContext<CartState | null>(null);
+const CartActionsContext = createContext<CartActions | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const items = useSyncExternalStore(subscribeToCart, getCartSnapshot, getCartServerSnapshot);
@@ -65,15 +68,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const openCheckout = useCallback(() => setIsCheckoutOpen(true), []);
   const closeCheckout = useCallback(() => setIsCheckoutOpen(false), []);
 
-  const value = useMemo<CartContextValue>(
+  const actions = useMemo<CartActions>(
     () => ({
-      lines,
-      count,
-      subtotal,
       add: addToCart,
       remove: removeFromCart,
       setQuantity: updateCartQuantity,
       clear: clearCart,
+    }),
+    [],
+  );
+
+  const value = useMemo<CartState>(
+    () => ({
+      lines,
+      count,
+      subtotal,
       isCartOpen,
       openCart,
       closeCart,
@@ -94,13 +103,25 @@ export function CartProvider({ children }: { children: ReactNode }) {
     ],
   );
 
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+  return (
+    <CartActionsContext.Provider value={actions}>
+      <CartContext.Provider value={value}>{children}</CartContext.Provider>
+    </CartActionsContext.Provider>
+  );
 }
 
-export function useCart(): CartContextValue {
+export function useCart(): CartState {
   const context = useContext(CartContext);
   if (!context) {
     throw new Error("useCart must be used within CartProvider");
+  }
+  return context;
+}
+
+export function useCartActions(): CartActions {
+  const context = useContext(CartActionsContext);
+  if (!context) {
+    throw new Error("useCartActions must be used within CartProvider");
   }
   return context;
 }

@@ -8,7 +8,7 @@ import { getCategoryName } from "@/data/categories";
 import { getModelNames } from "@/data/models";
 import type { Product } from "@/types/product";
 import { formatCurrency } from "@/lib/formatCurrency";
-import { useCart } from "@/context/CartContext";
+import { useCartActions } from "@/context/CartContext";
 
 interface ProductCardProps {
   product: Product;
@@ -16,7 +16,7 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product, onOpenDetails }: ProductCardProps) {
-  const { add } = useCart();
+  const { add } = useCartActions();
   const [justAdded, setJustAdded] = useState(false);
   const feedbackTimer = useRef<number | null>(null);
 

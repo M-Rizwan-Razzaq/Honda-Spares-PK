@@ -11,7 +11,7 @@ import { getModelNames } from "@/data/models";
 import type { Product } from "@/types/product";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { buildProductInquiryMessage, openWhatsApp } from "@/lib/whatsapp";
-import { useCart } from "@/context/CartContext";
+import { useCartActions } from "@/context/CartContext";
 import { siteConfig } from "@/config/site";
 
 interface ProductDetailsProps {
@@ -30,7 +30,7 @@ export function ProductDetails({ product, onClose }: ProductDetailsProps) {
 }
 
 function ProductDetailsPanel({ product }: { product: Product }) {
-  const { add } = useCart();
+  const { add } = useCartActions();
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
   const feedbackTimer = useRef<number | null>(null);

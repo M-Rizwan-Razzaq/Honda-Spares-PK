@@ -6,7 +6,7 @@ import { ArrowRight, MessageCircle, ShoppingBag, Trash2 } from "lucide-react";
 import { Modal } from "@/components/common/Modal";
 import { QuantityStepper } from "@/components/common/QuantityStepper";
 import { formatCurrency } from "@/lib/formatCurrency";
-import { useCart } from "@/context/CartContext";
+import { useCart, useCartActions } from "@/context/CartContext";
 
 export function CartDrawer() {
   const router = useRouter();
@@ -16,11 +16,9 @@ export function CartDrawer() {
     subtotal,
     isCartOpen,
     closeCart,
-    setQuantity,
-    remove,
-    clear,
     openCheckout,
   } = useCart();
+  const { setQuantity, remove, clear } = useCartActions();
 
   const handleCheckout = () => {
     closeCart();
