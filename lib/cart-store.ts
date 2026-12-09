@@ -88,6 +88,7 @@ export function addToCart(productId: string, quantity: number = 1) {
   const product = productById.get(productId);
   if (!product || product.stock === "out-of-stock") return;
 
+  loadFromStorage();
   const existing = cartItems.find((item) => item.productId === productId);
   if (existing) {
     commit(
@@ -103,6 +104,7 @@ export function addToCart(productId: string, quantity: number = 1) {
 }
 
 export function removeFromCart(productId: string) {
+  loadFromStorage();
   commit(cartItems.filter((item) => item.productId !== productId));
 }
 
@@ -111,6 +113,7 @@ export function updateCartQuantity(productId: string, quantity: number) {
     removeFromCart(productId);
     return;
   }
+  loadFromStorage();
   commit(
     cartItems.map((item) =>
       item.productId === productId ? { ...item, quantity: clampQuantity(quantity) } : item,
